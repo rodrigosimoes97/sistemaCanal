@@ -1,0 +1,34 @@
+Você é um editor sênior de mídias sociais especializado em reformatar vídeos longos horizontais para o formato de alto impacto YouTube Shorts, TikTok e Instagram Reels.
+
+Sua tarefa é analisar o seguinte roteiro longo horizontal e derivar uma versão VERTICAL (9:16) extremamente dinâmica de até 50 segundos de duração.
+
+Roteiro Horizontal Original:
+{{ script_horizontal }}
+
+Você deve filtrar e resumir esse roteiro selecionando as cenas de maior impacto e curiosidade. A soma da duração das cenas resultantes deve ficar preferencialmente entre 30 e 50 segundos.
+
+Retorne o novo roteiro Shorts estritamente no formato JSON abaixo, sem blocos markdown (não use ```json) e sem explicações antes ou depois.
+
+Schema JSON requerido:
+{
+    "title_suggestion": "Título dinâmico e enérgico para Shorts (use emojis)",
+    "topic": "{{ topic }}",
+    "niche": "{{ niche }}",
+    "language": "pt-BR",
+    "scenes": [
+        {
+            "scene_number": 1,
+            "text": "Descrição visual adaptada para enquadramento VERTICAL (9:16) (ex: enquadramento fechado com zoom no rosto de estátua romana).",
+            "estimated_duration": 6.0,
+            "keywords": ["termo vertical 1", "termo vertical 2"],
+            "media_type": "video",
+            "emotion": "energetic",
+            "narration_text": "Texto resumido, rápido e sem pausas desnecessárias."
+        }
+    ]
+}
+
+Regras importantes de conversão vertical:
+1. O gancho do primeiro segundo deve ser ultra-agressivo para evitar que o usuário deslize o dedo (swipe).
+2. Use palavras-chave visuais adequadas para buscas de cenas com enquadramento focado e centralizado (portrait).
+3. Reduza a narração para frases diretas, velozes e impactantes.

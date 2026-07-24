@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoVideoDark - Central de Inteligência e Produção</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #131c2e;
+            --accent-primary: #6c5ce7;
+            --accent-hover: #5849c4;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, #0c1220 100%);
+            padding: 24px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #a8a29e 0%, #818cf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+
+        .panel {
+            background-color: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(16px);
+            transition: transform 0.3s ease;
+        }
+
+        .panel:hover {
+            transform: translateY(-2px);
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-bottom: 24px;
+            font-weight: 600;
+            border-left: 4px solid var(--accent-primary);
+            padding-left: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            color: white;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            background-color: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 15px rgba(108, 92, 231, 0.15);
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--accent-primary) 0%, #5849c4 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(108, 92, 231, 0.5);
+        }
+
+        .status-container {
+            margin-top: 24px;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: rgba(255, 255, 255, 0.02);
+            border: 1px dashed rgba(255, 255, 255, 0.08);
+            display: none;
+        }
+
+        .metric-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background-color: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .card .value {
+            font-size: 26px;
+            font-weight: 800;
+            margin-top: 6px;
+            color: var(--accent-primary);
+        }
+
+        .card .label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .execution-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: background-color 0.2s ease;
+        }
+
+        .execution-row:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .status-tag {
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-success {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .status-failed {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .status-running {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .logs-box {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #05080f;
+            border-radius: 8px;
+            padding: 16px;
+            font-size: 13px;
+            color: #10b981;
+            max-height: 250px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Animação suave de pulsação */
+        .pulse {
+            animation: pulse-animation 2s infinite;
+        }
+
+        @keyframes pulse-animation {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🎬 AutoVideoDark <span>v2.0</span></h1>
+        <div id="financial-total" style="font-size: 14px; font-weight: 600; color: var(--text-muted)">
+            Custo total acumulado: <span style="color: var(--success); font-weight: 800">$0.00 USD</span>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Coluna da Esquerda: Controle de Geração -->
+        <div class="panel">
+            <h2>Geração de Vídeo</h2>
+            <form id="gen-form">
+                <div class="form-group">
+                    <label for="channel_id">ID do Canal</label>
+                    <select id="channel_id">
+                        <option value="channel_doc_horizontal">Mistérios do Mundo (Horizontal)</option>
+                        <option value="channel_shorts_vertical">Fatos Curiosos (Vertical / Shorts)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="niche">Nicho</label>
+                    <input type="text" id="niche" value="História e Ciência" required>
+                </div>
+                <div class="form-group">
+                    <label for="topic">Tópico do Roteiro</label>
+                    <input type="text" id="topic" value="A Era dos Dinossauros" required>
+                </div>
+                <div class="form-group">
+                    <label for="video_format">Formato de Saída</label>
+                    <select id="video_format">
+                        <option value="horizontal">Horizontal (16:9 - Longo)</option>
+                        <option value="vertical">Vertical (9:16 - Shorts)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="target_duration">Duração Alvo (segundos)</label>
+                    <input type="number" id="target_duration" value="35" min="15" max="180">
+                </div>
+                <button type="submit" id="submit-btn">Gerar e Renderizar Vídeo</button>
+            </form>
+
+            <div class="status-container" id="status-box">
+                <h3 style="font-size: 16px; margin-bottom: 12px;" class="pulse" id="status-title">🚀 Executando Pipeline...</h3>
+                <div class="logs-box" id="logs">
+                    Iniciando conexões locais...
+                </div>
+            </div>
+        </div>
+
+        <!-- Coluna da Direita: Dashboard de Observabilidade -->
+        <div class="panel">
+            <h2>Monitoramento e Observabilidade</h2>
+            
+            <div class="metric-cards">
+                <div class="card">
+                    <div class="label">Total de Canais</div>
+                    <div class="value" id="metrics-channels">0</div>
+                </div>
+                <div class="card">
+                    <div class="label">Execuções de Vídeo</div>
+                    <div class="value" id="metrics-executions">0</div>
+                </div>
+                <div class="card">
+                    <div class="label">Taxa de Sucesso QA</div>
+                    <div class="value" id="metrics-qa">100%</div>
+                </div>
+            </div>
+
+            <h3 style="font-size: 16px; margin-bottom: 16px;">Histórico de Execuções Recentes</h3>
+            <div id="executions-list">
+                <div style="text-align: center; color: var(--text-muted); padding: 20px;">Carregando histórico do SQLite...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = ""; // Usa origem relativa
+
+        async function fetchMetrics() {
+            try {
+                // 1. Canais
+                const resChannels = await fetch(`${API_URL}/api/channels`);
+                const channels = await resChannels.json();
+                document.getElementById('metrics-channels').innerText = channels.length;
+
+                // 2. Execuções
+                const resExec = await fetch(`${API_URL}/api/executions`);
+                const executions = await resExec.json();
+                document.getElementById('metrics-executions').innerText = executions.length;
+
+                // Renderiza Lista
+                const listDiv = document.getElementById('executions-list');
+                listDiv.innerHTML = '';
+                if(executions.length === 0) {
+                    listDiv.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 20px;">Nenhuma execução encontrada.</div>';
+                }
+                executions.forEach(exec => {
+                    const row = document.createElement('div');
+                    row.className = 'execution-row';
+                    const statusClass = exec.status === 'SUCCESS' ? 'status-success' : (exec.status === 'FAILED' ? 'status-failed' : 'status-running');
+                    row.innerHTML = `
+                        <div>
+                            <strong style="font-size: 15px;">${exec.topic}</strong>
+                            <div style="font-size: 12px; color: var(--text-muted)">ID: ${exec.id} | Canal: ${exec.channel_name}</div>
+                        </div>
+                        <span class="status-tag ${statusClass}">${exec.status}</span>
+                    `;
+                    listDiv.appendChild(row);
+                });
+
+                // 3. Finanças
+                const resFin = await fetch(`${API_URL}/api/financial-summary`);
+                const financial = await resFin.json();
+                let totalCost = 0.0;
+                financial.forEach(item => {
+                    totalCost += item.total_cost_usd;
+                });
+                document.getElementById('financial-total').innerHTML = `Custo total acumulado: <span style="color: var(--success); font-weight: 800">$${totalCost.toFixed(4)} USD</span>`;
+
+            } catch (error) {
+                console.error("Erro ao carregar dados da API:", error);
+            }
+        }
+
+        document.getElementById('gen-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = document.getElementById('submit-btn');
+            const statusBox = document.getElementById('status-box');
+            const logsBox = document.getElementById('logs');
+            const statusTitle = document.getElementById('status-title');
+
+            btn.disabled = true;
+            btn.innerText = "Aguardando conclusão...";
+            statusBox.style.display = "block";
+            logsBox.innerHTML = "[INFO] Iniciando pipeline de geração de vídeo...\n[INFO] Roteirizando cena com inteligência artificial...";
+            statusTitle.innerText = "🚀 Executando Pipeline...";
+
+            const payload = {
+                channel_id: document.getElementById('channel_id').value,
+                topic: document.getElementById('topic').value,
+                niche: document.getElementById('niche').value,
+                target_duration_seconds: parseInt(document.getElementById('target_duration').value),
+                video_format: document.getElementById('video_format').value
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/api/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+
+                if (data.status === "SUCCESS") {
+                    statusTitle.innerText = "✅ Concluído com Sucesso!";
+                    logsBox.innerHTML += `\n[OK] Vídeo Renderizado!\n[OK] Salvo em: ${data.rendered.final_video_path}\n[OK] Verificação de Qualidade (QA) APROVADA.`;
+                } else {
+                    statusTitle.innerText = "❌ Erro na Execução";
+                    logsBox.innerHTML += `\n[FALHA] Detalhes do Erro: ${data.error}`;
+                }
+            } catch (error) {
+                statusTitle.innerText = "❌ Falha de Conexão";
+                logsBox.innerHTML += `\n[FALHA] Não foi possível se conectar à API.`;
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Gerar e Renderizar Vídeo";
+                fetchMetrics();
+            }
+        });
+
+        // Carrega inicial
+        fetchMetrics();
+        // Atualiza a cada 5 segundos
+        setInterval(fetchMetrics, 5000);
+    </script>
+</body>
+</html>

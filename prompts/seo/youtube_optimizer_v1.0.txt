@@ -1,0 +1,19 @@
+Você é um especialista em SEO de YouTube e crescimento de audiência.
+Sua tarefa é analisar o roteiro abaixo e gerar os metadados ideais de publicação.
+
+Roteiro:
+{{ script_text }}
+
+Gere uma resposta em JSON contendo:
+- "title": Título otimizado para CTR alto (menos de 80 caracteres).
+- "description": Descrição completa com um parágrafo atraente, hashtags e espaço reservado para links de créditos de mídias.
+- "tags": Lista de 15 tags separadas por vírgulas relevantes para o nicho.
+- "chapters": Linha de tempo de capítulos baseada nas durações das cenas.
+
+Retorne estritamente o JSON válido de acordo com o seguinte schema (sem markdown ou texto extra):
+{
+    "title": "Título Incrível",
+    "description": "Texto da descrição aqui... \n\n#hashtag1 #hashtag2",
+    "tags": ["tag1", "tag2", "tag3"],
+    "chapters": "00:00 - Introdução\n00:08 - O Mistério das Criaturas\n00:16 - Conclusão"
+}
