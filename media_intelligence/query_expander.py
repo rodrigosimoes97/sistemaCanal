@@ -16,7 +16,11 @@ class QueryExpander:
             "natureza": ["wilderness", "forest", "mountains", "aerial nature"],
             "história": ["historical archive", "ancient history", "old manuscript"],
             "tecnologia": ["future technology", "cyberpunk", "artificial intelligence", "coding"],
-            "computador": ["computer technology", "servers", "hacker screen"]
+            "computador": ["computer technology", "servers", "hacker screen"],
+            "dinossauro": ["dinosaur cgi", "dinosaur museum", "prehistoric landscape", "jurassic forest", "dinosaur skeleton"],
+            "dino": ["dinosaur cgi", "dinosaur museum", "prehistoric landscape", "jurassic forest", "dinosaur skeleton"],
+            "pre-hist": ["prehistoric landscape", "ancient volcano", "dinosaur era", "primeval forest"],
+            "pré-hist": ["prehistoric landscape", "ancient volcano", "dinosaur era", "primeval forest"]
         }
 
     async def expand(self, keywords: List[str], scene_text: str) -> List[str]:

@@ -25,12 +25,22 @@ class VideoEditor:
         
         is_image = media_path.lower().endswith((".jpg", ".jpeg", ".png"))
         
-        # Filtros FFmpeg para ajustar escala e fazer crop centralizado (preenchendo a tela inteira)
-        # O filtro abaixo redimensiona preservando proporções e depois corta o excesso.
-        vf_filter = (
-            f"scale={width}:{height}:force_original_aspect_ratio=increase,"
-            f"crop={width}:{height}"
-        )
+        if is_image:
+            # Zoom pan sutil para imagens (Efeito Ken Burns) para aumentar dinamismo
+            vf_filter = (
+                f"scale={width*1.5:.0f}:{height*1.5:.0f}:force_original_aspect_ratio=increase,"
+                f"crop={width*1.5:.0f}:{height*1.5:.0f},"
+                f"zoompan=z='min(zoom+0.0008,1.2)':d={duration}*25:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={width}x{height}"
+            )
+        else:
+            # Filtros FFmpeg para ajustar escala e fazer crop centralizado (preenchendo a tela inteira)
+            vf_filter = (
+                f"scale={width}:{height}:force_original_aspect_ratio=increase,"
+                f"crop={width}:{height}"
+            )
+
+        # Adiciona transição suave de fade (0.4s fade-in e fade-out de vídeo) e vinheta cinemática
+        vf_filter += f",fade=t=in:st=0:d=0.4,fade=t=out:st={duration-0.4}:d=0.4,vignette='angle=pi/5'"
 
         cmd = [self.ffmpeg_path, "-y"]
 
@@ -47,16 +57,18 @@ class VideoEditor:
                 "-i", media_path
             ])
 
-        # Entrada de Áudio (Narração)
+        # Entrada de Áudio (Narração) com fade-in e fade-out de áudio de 0.3s
         cmd.extend([
             "-i", audio_path,
+            "-map", "0:v",
+            "-map", "1:a",
             "-vf", vf_filter,
+            "-af", f"afade=t=in:st=0:d=0.3,afade=t=out:st={duration-0.3}:d=0.3",
             "-c:v", "libx264",
             "-tune", "stillimage" if is_image else "film",
             "-pix_fmt", "yuv420p",
             "-c:a", "aac",
             "-b:a", "192k",
-            "-shortest",  # Corta a renderização na menor duração das pistas (que será definida pela narração)
             "-t", str(duration),  # Garante duração máxima exata da narração
             output_clip_path
         ])
@@ -116,26 +128,47 @@ class VideoEditor:
 
     async def burn_subtitles(self, input_video_path: str, srt_path: str, output_video_path: str) -> bool:
         """
-        Aplica a legenda SRT de forma fixa (hardsub) na imagem do vídeo.
+        Aplica a legenda SRT de forma fixa (hardsub) na imagem do vídeo e opcionalmente
+        mistura uma música de fundo (background_music.mp3) caso esteja na raiz do projeto.
         """
         # O filtro de legendas do FFmpeg no Windows exige formatação especial do caminho do SRT.
-        # Ex: "subtitles='C\\:/caminho/com/barras/invertidas/legenda.srt'"
         clean_srt_path = str(Path(srt_path).resolve()).replace("\\", "/")
-        # Escapa os dois pontos do drive do Windows para compatibilidade com o parser de filtros do FFmpeg
         clean_srt_path = clean_srt_path.replace(":", "\\:")
 
-        # Filtro de legendas
-        vf_filter = f"subtitles='{clean_srt_path}'"
+        # Filtro de legendas com estilização premium (Estilo Shorts/TikTok: Amarelo bold, contorno preto espesso, centralizado na parte inferior)
+        vf_filter = f"subtitles='{clean_srt_path}':force_style='Fontname=Arial Black,Fontsize=18,PrimaryColour=&H00FFFF,OutlineColour=&H000000,Outline=2.5,BorderStyle=1,Alignment=2,MarginV=25'"
 
-        cmd = [
-            self.ffmpeg_path, "-y",
-            "-i", input_video_path,
+        # Verifica se o arquivo de música de fundo existe
+        bg_music_path = Path("background_music.mp3")
+        
+        cmd = [self.ffmpeg_path, "-y", "-i", input_video_path]
+        
+        if bg_music_path.exists():
+            # Se houver música de fundo, adiciona como entrada em loop infinito
+            cmd.extend(["-stream_loop", "-1", "-i", str(bg_music_path)])
+            
+            # Mistura os áudios: voz (100% volume) + música (8% volume para som de fundo sutil)
+            filter_complex = "[0:a]volume=1.0[a1];[1:a]volume=0.08[a2];[a1][a2]amix=inputs=2:duration=first[a]"
+            
+            cmd.extend([
+                "-filter_complex", filter_complex,
+                "-map", "0:v",
+                "-map", "[a]"
+            ])
+        else:
+            # Caso contrário, apenas copia o áudio da narração original
+            cmd.extend([
+                "-map", "0:v",
+                "-map", "0:a",
+                "-c:a", "copy"
+            ])
+
+        cmd.extend([
             "-vf", vf_filter,
             "-c:v", "libx264",
             "-pix_fmt", "yuv420p",
-            "-c:a", "copy",  # Mantém o áudio intocado
             output_video_path
-        ]
+        ])
 
         try:
             subprocess.run(
@@ -147,5 +180,5 @@ class VideoEditor:
             )
             return True
         except subprocess.CalledProcessError as e:
-            print(f"[FFmpeg Error] Falha ao embutir legendas no vídeo: {e.stderr}")
+            print(f"[FFmpeg Error] Falha ao embutir legendas/mixar música no vídeo: {e.stderr}")
             return False

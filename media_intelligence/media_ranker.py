@@ -115,11 +115,9 @@ class MediaRanker:
         if max_dim >= 1920:
             score += 0.20
         elif max_dim >= 1280:
-            score += 0.15
-        elif max_dim >= 850:
-            score += 0.08
+            score += 0.08  # Penaliza levemente por ser apenas HD (720p)
         else:
-            score += 0.01
+            score -= 0.50  # Penaliza severamente resoluções abaixo de 720p para evitar vídeos de má qualidade
 
         # 3. Relevância Semântica das Keywords - Peso: 0.30
         keywords_matched = 0

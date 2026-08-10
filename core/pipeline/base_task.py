@@ -8,6 +8,7 @@ from database.repository import DBRepository
 class BaseTask(ABC):
     def __init__(self, execution_id: str, context: Dict[str, Any], db_repo: DBRepository, logger: logging.Logger):
         self.execution_id = execution_id
+        self.pipeline_execution_id = execution_id  # Alias to prevent 'no attribute' errors
         self.context = context
         self.db = db_repo
         self.logger = logger

@@ -16,6 +16,10 @@ from core.pipeline.orchester import TaskPipeline
 
 import os
 import logging
+from dotenv import load_dotenv
+
+# Carrega variáveis de ambiente do arquivo .env
+load_dotenv()
 
 app = FastAPI(title="AutoVideoDark API Dashboard", version="2.0")
 

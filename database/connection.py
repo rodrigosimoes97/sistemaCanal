@@ -106,6 +106,19 @@ class DBConnection:
         );
         """)
 
+        # Criação da tabela de resultados de QA (Módulo 9)
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS qa_results (
+            id TEXT PRIMARY KEY,
+            pipeline_execution_id TEXT NOT NULL,
+            checker_name TEXT NOT NULL,
+            status TEXT NOT NULL,
+            validation_details TEXT,
+            checked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (pipeline_execution_id) REFERENCES pipeline_executions(id)
+        );
+        """)
+
         conn.commit()
         conn.close()
 
